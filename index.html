@@ -2181,9 +2181,10 @@ const cashOut = (list) => r2(sum(list.filter(m => CASHK.includes(m.kind)), 'amt'
 /* ----- شاشة الكاشير: مسحوبات ومصروفات ----- */
 function renderOut() {
   const el = $('#v-out'), T = today(), list = S.moves.filter(m => CASHK.includes(m.kind) && mvBr(m) === curBranch && (!m.shift || dayStr(m.ts) === T)).sort((a, b) => b.ts - a.ts);
-  const wdT = r2(sum(list.filter(m => m.kind === 'wd'), 'amt')), exT = r2(sum(list.filter(m => m.kind === 'exp'), 'amt')), pyT = r2(sum(list.filter(m => m.kind === 'pay'), 'amt'));
+  const cur0 = list.filter(m => !m.shift), old0 = list.filter(m => m.shift), sm = (L, k) => r2(sum(L.filter(m => m.kind === k), 'amt'));
+  const wdT = sm(cur0, 'wd'), exT = sm(cur0, 'exp'), pyT = sm(cur0, 'pay'), oldN = old0.length ? `<div class="alertbox info" style="margin-top:10px">${ic('info', 'lg')}<span>تنبيه: توجد حركات اليوم تخص ورديات مقفولة سابقًا (مصروفات ${money(sm(old0, 'exp'))} — مسحوبات ${money(sm(old0, 'wd'))} — محاسبات ${money(sm(old0, 'pay'))}) ولا تدخل في أرقام الوردية الحالية أعلاه.</span></div>` : '';
   const bb = cashBarbers();
-  el.innerHTML = `<div class="outwrap"><div class="grid3">${tile('مسحوبات الصنايعية', cur(wdT), 'hand-coins')}${tile('مصروفات المحل', cur(exT), 'receipt')}${tile('محاسبات الصنايعية', cur(pyT), 'users')}${tile('الخارج من الدرج', cur(r2(wdT + exT + pyT)), 'banknote', 'neg')}</div>
+  el.innerHTML = `<div class="outwrap"><div class="grid3">${tile('مسحوبات الصنايعية', cur(wdT), 'hand-coins')}${tile('مصروفات المحل', cur(exT), 'receipt')}${tile('محاسبات الصنايعية', cur(pyT), 'users')}${tile('الخارج من الدرج', cur(r2(wdT + exT + pyT)), 'banknote', 'neg')}</div>${oldN}
     <div class="two">
       <div class="glass fcard"><div class="stripe"></div><div class="pad"><div class="cut">${ic('hand-coins')}<span>مسحوب صنايعي</span></div>
         <label class="f">الصنايعي</label><select class="cs" id="oWb">${bb.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('')}</select>
@@ -2500,7 +2501,7 @@ const wkNosLine = (bid, sc) => { const L = wkRows(bid).filter(r => r.nos.size &&
 /* ---------- الأجهزة + تعارض أرقام الفواتير + بدء وردية الكاشير ---------- */
 const DEV = (() => { let d = null; try { d = JSON.parse(localStorage.getItem('as_dev') || 'null'); } catch (e) {} if (!d || !d.id) { d = { id: uid(), no: 0, name: '' }; try { localStorage.setItem('as_dev', JSON.stringify(d)); } catch (e) {} } return d; })();
 const DEVS = {}; /* سجل الأجهزة من السحابة */
-const APP_VER = 'v4.1.0';
+const APP_VER = 'v4.1.1';
 /* آخر تحديثات هذا الجهاز: آخر فاتورة / وردية / تحديث عام للبيانات */
 function devStat() {
   const li = S.invoices.reduce((a, i) => !a || i.ts > a.ts ? i : a, null), ls = S.shifts.reduce((a, x) => !a || x.closedAt > a.closedAt ? x : a, null);
